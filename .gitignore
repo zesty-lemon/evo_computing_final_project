@@ -229,3 +229,5 @@ CLAUDE.md
 *.pth
 *.pt
 *.md
+# Scratch directory
+junk_temp/
