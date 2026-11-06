@@ -13,3 +13,4 @@ REWARD_ENERGY = 3.0
 # MiniGrid index for the custom cheese object
 CHEESE_TYPE_CODE = 6
 WALL_TYPE_CODE = 2
+

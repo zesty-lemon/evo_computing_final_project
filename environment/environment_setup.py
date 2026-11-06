@@ -77,3 +77,4 @@ class MouseCheeseEnv(MiniGridEnv):
 
         info["energy"] = self.energy
         return obs, reward, terminated, truncated, info
+
