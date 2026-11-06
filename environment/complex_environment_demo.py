@@ -64,16 +64,7 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
         action = rng.integers(0, 3)  # 0=left, 1=right, 2=forward
         obs, reward, terminated, truncated, info = env.step(action)
 
-        # Split full view into left, center, right eyes
-        # obs["image"] is automatically rotated by MiniGrid and is from the mouses point of view
-        # layers are type, color, state. Type is type of object, i.e Ball or Wall
-        # anything other than type can be discarded
-        types = obs["image"][:, :, 0]
-
-        # shape is correct, think of printing an image column by column
-        left_eye = types[0:3]
-        center_eye = types[3]
-        right_eye = types[4:7]
+        energy, sensor_values = env.sense()
 
         show_view(obs["image"], obs["direction"])
 
@@ -102,74 +93,6 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
 
     return env
 
-
-def get_sensor_signal_values(obs: dict) -> NDArray[np.float64]:
-    """
-    Convert one MiniGrid observation into the mouse's vision input vector.
-
-    obs is the dict returned by env.reset() / env.step()
-
-    The view is split into three vertical strips, left / center / right, and
-    each strip is reduced to two scalars by eye_to_wall_cheese_signal():
-    how close the nearest cheese is and how close the nearest wall is, each
-    in [0, 1] with 0 = nothing seen and larger = closer.
-
-    Returns a float array of length N_VISION ordered by the index constants
-    in config.individual_constants (LEFT_CHEESE, LEFT_WALL, CENTER_CHEESE,
-    CENTER_WALL, RIGHT_CHEESE, RIGHT_WALL).
-    """
-    types = obs["image"][:, :, 0]
-
-    # shape is correct, think of printing an image column by column
-    left_eye = types[0:3]
-    center_eye = types[3]
-    right_eye = types[4:7]
-
-    left_eye_signals = eye_to_wall_cheese_signal(left_eye)
-    center_eye_signals = eye_to_wall_cheese_signal(center_eye)
-    right_eye_signals = eye_to_wall_cheese_signal(right_eye)
-
-    signals = np.zeros(N_VISION)
-
-    signals[LEFT_CHEESE] = left_eye_signals[0]
-    signals[LEFT_WALL] = left_eye_signals[1]
-    signals[CENTER_CHEESE] = center_eye_signals[0]
-    signals[CENTER_WALL] = center_eye_signals[1]
-    signals[RIGHT_CHEESE] = right_eye_signals[0]
-    signals[RIGHT_WALL] = right_eye_signals[1]
-
-    return signals
-
-def eye_to_wall_cheese_signal(eye: NDArray[np.integer]) -> tuple[float, float]:
-    """
-    Turn one eye strip into two scalar signals: (cheese, wall).
-
-    Each signal is in [0, 1]: 0 means nothing seen, and the signal grows
-    as the nearest matching cell gets closer (1.0 = in the mouse's row).
-    Accepts a 1-D center eye (one column) as well as a 2-D strip.
-    """
-    eye_arr = np.atleast_2d(eye) # (1, depth) for a 1-D center eye
-    n_depth = eye_arr.shape[1]
-    cheese_depth = -1
-    wall_depth = -1
-
-    # Find the closest cheese and closest wall across all columns of this eye
-    for column in eye_arr:
-        for depth in range(n_depth):
-            if column[depth] == CHEESE_TYPE_CODE and depth > cheese_depth:
-                cheese_depth = depth
-            if column[depth] == WALL_TYPE_CODE and depth > wall_depth:
-                wall_depth = depth
-
-    closest_cheese_signal = 0.0
-    closest_wall_signal = 0.0
-
-    if cheese_depth > -1:
-        closest_cheese_signal = (cheese_depth + 1) / n_depth
-    if wall_depth > -1:
-        closest_wall_signal = (wall_depth + 1) / n_depth
-
-    return closest_cheese_signal, closest_wall_signal
 
 if __name__ == "__main__":
     run_demo()
