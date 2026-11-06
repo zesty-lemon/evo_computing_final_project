@@ -7,8 +7,7 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
              size: int = 20, n_cheese: int = 6, max_steps: int = 100,
              frame_dir: str = "junk_temp"):
     """
-    Run one episode with a random mouse and return the env so you can
-    inspect it afterwards (env.grid, env.agent_pos, env.energy, ...).
+    Run one episode with a random mouse
 
     headless  : if True, don't open a window; save first/middle/last frames as PNGs
     steps     : how many random actions to take at most
