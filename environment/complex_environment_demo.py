@@ -9,36 +9,7 @@ from config.environment_constants import CHEESE_TYPE_CODE, WALL_TYPE_CODE
 from config.individual_constants import N_VISION, LEFT_CHEESE, CENTER_CHEESE, CENTER_WALL, LEFT_WALL, RIGHT_CHEESE, \
     RIGHT_WALL
 from environment.environment_setup import MouseCheeseEnv
-
-# One character per object-type code (see minigrid.core.constants.OBJECT_TO_IDX)
-SYMBOLS = {0: "?", 1: ".", 2: "#", 6: "C"}   # unseen, empty, wall, cheese (ball)
-
-
-def show_view(image: np.ndarray, direction: int) -> None:
-    """
-    Method Written by Claude Code
-    """
-    """
-    Print the mouse's 7x7 field of view as a little ASCII picture.
-
-    image is obs["image"], indexed [x, y, channel]. x runs left->right across
-    the view, y runs top->bottom with the mouse at the bottom-center cell
-    (x=3, y=6) facing "up". We loop y then x so the printout matches the
-    rendered window instead of appearing rotated.
-    """
-    types = image[:, :, 0]
-    width, height = types.shape
-    facing = ["east", "south", "west", "north"][direction]
-    print(f"view (facing {facing}), '^' is the mouse, 'C' is cheese, '#' is wall:")
-    for y in range(height):
-        row = []
-        for x in range(width):
-            if x == width // 2 and y == height - 1:
-                row.append("^")
-            else:
-                row.append(SYMBOLS.get(int(types[x, y]), str(types[x, y])))
-        print("   " + " ".join(row))
-    print()
+from representations.individual import Individual
 
 
 def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
@@ -52,21 +23,28 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
     steps     : how many random actions to take at most
     seed      : seeds both the cheese placement and the random actions
     """
+
+    # Make an Individual
+    individual = Individual(fitness_function=fitness_function)
+
+    # Setup a blank environment
     env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
                          render_mode="rgb_array" if headless else "human")
     obs, info = env.reset(seed=seed)
-    rng = np.random.default_rng(seed)
 
     print(f"grid: {env.width}x{env.height}, agent view: {obs['image'].shape}")
 
     frames = []
+    # At each step feed environment info into individual and get next action
     for t in range(steps):
-        action = rng.integers(0, 3)  # 0=left, 1=right, 2=forward
-        obs, reward, terminated, truncated, info = env.step(action)
-
+        # sense current environment
         energy, sensor_values = env.sense()
 
-        show_view(obs["image"], obs["direction"])
+        # get next action based on input from sensors
+        action = individual.get_next_action(energy, sensor_values)
+
+        # take action in the environment
+        obs, reward, terminated, truncated, info = env.step(action)
 
         if reward > 0:
             print(f"step {t:3d}: ate cheese!  energy={info['energy']:.1f}")
@@ -78,9 +56,13 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
 
         if terminated or truncated:
             print(f"episode over at step {t} (energy={info['energy']:.1f})")
+
             break
 
-    print(f"final energy: {env.energy:.1f}")
+    # refresh sensors
+    individual.fitness = env.individuals_energy
+
+    print(f"final energy: {individual.fitness:.1f}")
     env.close()
 
     if headless and frames:
@@ -93,6 +75,10 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
 
     return env
 
+
+def fitness_function(genome: np.ndarray) -> float:
+    """Placeholder. """
+    return 0.0
 
 if __name__ == "__main__":
     run_demo()

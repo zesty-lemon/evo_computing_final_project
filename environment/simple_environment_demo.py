@@ -37,7 +37,7 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
             print(f"episode over at step {t} (energy={info['energy']:.1f})")
             break
 
-    print(f"final energy: {env.energy:.1f}")
+    print(f"final energy: {env.individuals_energy:.1f}")
     env.close()
 
     if headless and frames:

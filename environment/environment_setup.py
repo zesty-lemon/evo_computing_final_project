@@ -30,7 +30,7 @@ class MouseCheeseEnv(MiniGridEnv):
 
     def __init__(self, size=20, n_cheese=6, max_steps=100, **kwargs):
         self.n_cheese = n_cheese
-        self.energy = 0.0
+        self.individuals_energy = 0.0
 
         # Environment Setup
         super().__init__(
@@ -56,7 +56,7 @@ class MouseCheeseEnv(MiniGridEnv):
         self.mission = "eat the cheese"
 
     def reset(self, **kwargs):
-        self.energy = STARTING_ENERGY
+        self.individuals_energy = STARTING_ENERGY
         return super().reset(**kwargs)
 
     def step(self, action):
@@ -64,22 +64,22 @@ class MouseCheeseEnv(MiniGridEnv):
         # super().step(action) runs the action command through MiniGrid environment
         obs, reward, terminated, truncated, info = super().step(action)
 
-        self.energy -= METABOLIC_COST  # basal cost of existing for one step
+        self.individuals_energy -= METABOLIC_COST  # basal cost of existing for one step
 
         # If the mouse is standing on cheese, eat it.
         cell = self.grid.get(*self.agent_pos)
         if isinstance(cell, Cheese):
             # replace current cell with nothing and add energy to mouse ("Eat" it)
             self.grid.set(*self.agent_pos, None)
-            self.energy += REWARD_ENERGY
+            self.individuals_energy += REWARD_ENERGY
 
             # built-in reward flag only used for logging
             reward = 1.0
 
-        if self.energy <= 0:
+        if self.individuals_energy <= 0:
             terminated = True
 
-        info["energy"] = self.energy
+        info["energy"] = self.individuals_energy
         return obs, reward, terminated, truncated, info
 
     def sense(self) -> tuple[float, NDArray[np.float64]]:
@@ -93,7 +93,7 @@ class MouseCheeseEnv(MiniGridEnv):
         """
         obs = self.gen_obs()
         sensor_signals = get_sensor_signal_values(obs)
-        return self.energy, sensor_signals
+        return self.individuals_energy, sensor_signals
 
 
 # ----- Helper Methods -----
