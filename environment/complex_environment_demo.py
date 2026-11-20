@@ -1,13 +1,8 @@
-import time
-
-import minigrid
+"""
+Creates a random Individual, and an Envrionment, places it in the environment and runs a simulation
+"""
 import numpy as np
-from minigrid.wrappers import ImgObsWrapper
-from numpy._typing import NDArray
 
-from config.environment_constants import CHEESE_TYPE_CODE, WALL_TYPE_CODE
-from config.individual_constants import N_VISION, LEFT_CHEESE, CENTER_CHEESE, CENTER_WALL, LEFT_WALL, RIGHT_CHEESE, \
-    RIGHT_WALL
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
 
@@ -25,7 +20,7 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
     """
 
     # Make an Individual
-    individual = Individual(fitness_function=fitness_function)
+    individual = Individual()
 
     # Setup a blank environment
     env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
@@ -76,9 +71,8 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
     return env
 
 
-def fitness_function(genome: np.ndarray) -> float:
-    """Placeholder. """
-    return 0.0
-
 if __name__ == "__main__":
+    """
+    Creates a random Individual, and an Envrionment, places it in the environment and runs a simulation
+    """
     run_demo()

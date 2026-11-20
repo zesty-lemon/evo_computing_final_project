@@ -76,7 +76,7 @@ def run_simulation(headless: bool = False, steps: int = 60, seed: int = 0,
     """
 
     # Make an Individual
-    individual = Individual(fitness_function=fitness_function)
+    individual = Individual()
 
     # Setup a blank environment
     env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
@@ -126,10 +126,6 @@ def run_simulation(headless: bool = False, steps: int = 60, seed: int = 0,
 
     return env
 
-
-def fitness_function(genome: np.ndarray) -> float:
-    """Placeholder. """
-    return 0.0
 
 if __name__ == "__main__":
     run_simulation()

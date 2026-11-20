@@ -15,18 +15,14 @@ from config.individual_constants import (
 
 
 class Individual:
-    def __init__(self, fitness_function: Callable[[NDArray[np.float64]], float]) -> None:
+    def __init__(self) -> None:
         self.fitness: float | None = None
-        self.fitness_function = fitness_function
 
         # Random neural network weights and biases
         self.genome: NDArray[np.float64] = np.random.normal(0, 0.5, GENOME_LENGTH)
 
         # Last gene represents body size (0 to 1)
         self.genome[SIZE_START] = np.random.uniform(0, 1)
-
-    def eval_fitness(self) -> None:
-        self.fitness = self.fitness_function(self.genome)
 
     def get_next_action(self, energy: float, sensor_values: NDArray[np.float64]):
         # ------ Neural Network Calculations ------
