@@ -6,7 +6,6 @@ import numpy as np
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
 
-
 def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
              size: int = 20, n_cheese: int = 6, max_steps: int = 100,
              frame_dir: str = "junk_temp"):
