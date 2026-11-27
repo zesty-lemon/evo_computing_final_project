@@ -1,3 +1,4 @@
+import copy
 from typing import Callable
 
 import numpy as np
@@ -5,24 +6,43 @@ from numpy import signedinteger
 from numpy._typing import _64Bit
 from numpy.typing import ArrayLike, NDArray
 
-from config.environment_constants import WALL_TYPE_CODE, CHEESE_TYPE_CODE, STARTING_ENERGY
+from config.environment_constants import WALL_TYPE_CODE, CHEESE_TYPE_CODE
 from config.individual_constants import (
     N_VISION, N_INPUTS, N_HIDDEN, N_OUTPUTS,
     ENERGY_INPUT, BODY_SIZE_INPUT,
     W1_START, B1_START, W2_START, B2_START, SIZE_START,
     GENOME_LENGTH,
 )
+from environment.environment_setup import energy_capacity
 
 
 class Individual:
     def __init__(self) -> None:
         self.fitness: float | None = None
 
+        # MAP-Elites behavior descriptors (body_size, speed), each in [0, 1].
+        # Set by the evaluator after an episode; None until evaluated.
+        self.descriptors: tuple[float, float] | None = None
+
         # Random neural network weights and biases
         self.genome: NDArray[np.float64] = np.random.normal(0, 0.5, GENOME_LENGTH)
 
         # Last gene represents body size (0 to 1)
         self.genome[SIZE_START] = np.random.uniform(0, 1)
+
+    def deep_copy(self) -> "Individual":
+        """
+        Return a new Individual with every attribute deep-copied, sharing no
+        references (e.g. the genome array) with the original.
+
+        Built with __new__ so __init__ never runs: no throwaway random genome
+        is generated and the global NumPy random state is not advanced.
+        Copies the whole instance __dict__, so attributes added later
+        (e.g. descriptors) are included automatically.
+        """
+        new_individual = Individual.__new__(Individual)
+        new_individual.__dict__ = copy.deepcopy(self.__dict__)
+        return new_individual
 
     def get_next_action(self, energy: float, sensor_values: NDArray[np.float64]):
         # ------ Neural Network Calculations ------
@@ -60,8 +80,9 @@ class Individual:
         return float(self.genome[SIZE_START])
 
     def normalize_energy(self, raw_energy: float) -> float:
+        """How full the mouse is, in [0, 1]: current energy / this mouse's capacity."""
         energy = max(raw_energy, 0.0)
-        return energy / (energy + STARTING_ENERGY)
+        return min(energy / energy_capacity(self.get_body_size()), 1.0)
 
     def get_input_weights(self):
         """W1, shape (N_INPUTS, N_HIDDEN). Row i = weights leaving input neuron i."""

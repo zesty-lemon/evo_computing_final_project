@@ -24,7 +24,7 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
     # Setup a blank environment
     env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
                          render_mode="rgb_array" if headless else "human")
-    obs, info = env.reset(seed=seed)
+    obs, info = env.reset(seed=seed, body_size=individual.get_body_size())
 
     print(f"grid: {env.width}x{env.height}, agent view: {obs['image'].shape}")
 

@@ -7,8 +7,12 @@ from minigrid.core.world_object import Ball
 from minigrid.minigrid_env import MiniGridEnv
 from numpy._typing import NDArray
 
-from config.environment_constants import STARTING_ENERGY, METABOLIC_COST, REWARD_ENERGY, CHEESE_TYPE_CODE, \
-    WALL_TYPE_CODE
+from config.environment_constants import (
+    MAX_STEPS, N_CHEESE, REWARD_ENERGY,
+    MIN_ENERGY_CAPACITY, CAPACITY_PER_SIZE,
+    METABOLIC_COST, MOVE_COST, SIZE_COST_OFFSET,
+    CHEESE_TYPE_CODE, WALL_TYPE_CODE,
+)
 from config.individual_constants import N_VISION, LEFT_CHEESE, LEFT_WALL, CENTER_WALL, CENTER_CHEESE, RIGHT_CHEESE, \
     RIGHT_WALL
 
@@ -28,9 +32,12 @@ class Cheese(Ball):
 class MouseCheeseEnv(MiniGridEnv):
     """Mouse + randomly placed cheese."""
 
-    def __init__(self, size=20, n_cheese=6, max_steps=100, **kwargs):
+    def __init__(self, size=20, n_cheese=N_CHEESE, max_steps=MAX_STEPS, **kwargs):
         self.n_cheese = n_cheese
         self.individuals_energy = 0.0
+        self.body_size = 0.5
+        self.energy_capacity = energy_capacity(self.body_size)
+        self.cells_moved = 0    # steps this episode where the mouse changed cells
 
         # Environment Setup
         super().__init__(
@@ -55,23 +62,44 @@ class MouseCheeseEnv(MiniGridEnv):
 
         self.mission = "eat the cheese"
 
-    def reset(self, **kwargs):
-        self.individuals_energy = STARTING_ENERGY
+    def reset(self, *, body_size: float = 0.5, **kwargs):
+        """
+        Start a new episode for a mouse of the given body size (in [0, 1]).
+
+        The mouse starts at full energy, and its capacity and costs for the
+        whole episode are set from body_size. Always pass the individual's
+        body size; the 0.5 default exists only for quick demos.
+        """
+        self.body_size = body_size
+        self.energy_capacity = energy_capacity(body_size)
+        self.individuals_energy = self.energy_capacity
+        self.cells_moved = 0
         return super().reset(**kwargs)
 
     def step(self, action):
         # Only allow turn left / turn right / forward (actions 0, 1, 2).
         # super().step(action) runs the action command through MiniGrid environment
+        position_before = tuple(self.agent_pos)
         obs, reward, terminated, truncated, info = super().step(action)
+        moved = tuple(self.agent_pos) != position_before
 
-        self.individuals_energy -= METABOLIC_COST  # basal cost of existing for one step
+        # basal cost of existing for one step
+        self.individuals_energy -= basal_cost(self.body_size)
+
+        # extra cost only when the mouse actually changed cells
+        # (walking into a wall or turning is free beyond the basal cost)
+        if moved:
+            self.individuals_energy -= move_cost(self.body_size)
+            self.cells_moved += 1
 
         # If the mouse is standing on cheese, eat it.
         cell = self.grid.get(*self.agent_pos)
         if isinstance(cell, Cheese):
             # replace current cell with nothing and add energy to mouse ("Eat" it)
             self.grid.set(*self.agent_pos, None)
-            self.individuals_energy += REWARD_ENERGY
+            # energy can't go above the mouse's capacity; any excess is wasted
+            self.individuals_energy = min(self.individuals_energy + REWARD_ENERGY,
+                                          self.energy_capacity)
 
             # built-in reward flag only used for logging
             reward = 1.0
@@ -94,6 +122,26 @@ class MouseCheeseEnv(MiniGridEnv):
         obs = self.gen_obs()
         sensor_signals = get_sensor_signal_values(obs)
         return self.individuals_energy, sensor_signals
+
+
+# ----- Body Size Effects -----
+# Shared by the environment (costs, capacity) and Individual (energy sensor).
+
+def size_cost_factor(body_size: float) -> float:
+    """Cost multiplier for a mouse of this size: 0.5 at size 0, 1.5 at size 1."""
+    return SIZE_COST_OFFSET + body_size
+
+def energy_capacity(body_size: float) -> float:
+    """Maximum (and starting) energy for a mouse of this size."""
+    return MIN_ENERGY_CAPACITY + CAPACITY_PER_SIZE * body_size
+
+def basal_cost(body_size: float) -> float:
+    """Energy lost every step just for being alive."""
+    return METABOLIC_COST * size_cost_factor(body_size)
+
+def move_cost(body_size: float) -> float:
+    """Extra energy lost on a step where the mouse actually changes cells."""
+    return MOVE_COST * size_cost_factor(body_size)
 
 
 # ----- Helper Methods -----
