@@ -26,11 +26,10 @@ Archive = Dict[Cell, Individual]
 
 
 # ----- Main algorithm -----
-
 def mutate(individual: Individual,
-           sigma: float = 0.1,
-           p_mutate: float = 0.2,
-           size_sigma: float = 0.05) -> None:
+           sigma: float,
+           p_mutate: float,
+           size_sigma: float) -> None:
     """
 
     :param individual:
@@ -41,6 +40,7 @@ def mutate(individual: Individual,
     """
     rng = np.random.default_rng()
 
+    # genome is changed in place
     genome = individual.genome
     # go through all the genes & mutate them
     for i in range(0,len(genome)):
