@@ -4,8 +4,11 @@ MAP-Elites for the mouse foraging project.
 See documentation/map_elites_overview.md (sections 4, 5, 7 and 10) for the
 algorithm, the replacement rule, the batched loop, and the metrics.
 """
+import math
 import random
 from typing import Dict, List, Tuple
+
+from tqdm import tqdm
 
 from config.environment_constants import N_CHEESE, MAX_STEPS, GRID_SIZE
 from environment.environment_orchestrator import run_simulation_for_individual
@@ -226,8 +229,10 @@ def map_elites_algorithm(env: MouseCheeseEnv,
         compute_metrics(archive, n_size_bins, n_speed_bins, evals_used)
     ]
 
+    num_batches = math.ceil((eval_budget - evals_used) / batch_size)
+
     # while we still have compute budget remaining
-    while evals_used < eval_budget:
+    for _ in tqdm(range(num_batches), desc="Evaluating", unit = "batches"):
         parents: List[Individual] = []
         archive_list = list(archive.values())
 
@@ -293,3 +298,22 @@ def run_map_elites_algorithm():
 
 if __name__ == "__main__":
     run_map_elites_algorithm()
+
+
+"""
+Todo:
+
+Implement mutation operator
+
+Make method to return best fitness of run & average fitness of first generation (or other metric to capture random fitness)
+
+Once this is working i'll need to parameter sweep things like p_mutate
+
+Code to generate graphs of performance
+
+Last Step
+show first individual & improved individual
+
+Use an actual mouse sprite instead of an arrow
+
+"""
