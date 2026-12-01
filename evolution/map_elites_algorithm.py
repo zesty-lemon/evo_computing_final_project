@@ -5,7 +5,10 @@ See documentation/map_elites_overview.md (sections 4, 5, 7 and 10) for the
 algorithm, the replacement rule, the batched loop, and the metrics.
 """
 import math
+import pickle
 import random
+from datetime import datetime
+from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
@@ -305,6 +308,25 @@ def get_best_individual_fitness_from_archive(archive: Archive) -> Tuple[float, I
     return top_fitness, top_individual
 
 
+def save_results(archive: Archive,
+                 metrics_history: List[dict],
+                 settings: dict) -> Path:
+
+    # results/ next to evolution/, regardless of where the script is run from
+    results_dir = Path(__file__).resolve().parent.parent / "results"
+    results_dir.mkdir(exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    path = results_dir / f"map_elites_{timestamp}.pkl"
+
+    with open(path, "wb") as f:
+        pickle.dump({"archive": archive,
+                     "metrics_history": metrics_history,
+                     "settings": settings}, f)
+
+    return path
+
+
 def run_map_elites_algorithm():
     # ----- run settings ------
     n_init = 100
@@ -336,6 +358,23 @@ def run_map_elites_algorithm():
 
     print(f"Top Fitness: {top_fitness}")
 
+    # ----- save results for plotting later -----
+    settings = {
+        "n_init": n_init,
+        "batch_size": batch_size,
+        "eval_budget": eval_budget,
+        "n_size_bins": n_size_bins,
+        "n_speed_bins": n_speed_bins,
+        "sigma": sigma,
+        "p_mutate": p_mutate,
+        "size_sigma": size_sigma,
+        "grid_size": GRID_SIZE,
+        "n_cheese": N_CHEESE,
+        "max_steps": MAX_STEPS,
+    }
+    path = save_results(archive, results, settings)
+    print(f"Results saved to {path}")
+
 if __name__ == "__main__":
     run_map_elites_algorithm()
 
@@ -343,9 +382,9 @@ if __name__ == "__main__":
 """
 Todo:
 
-Make method to return best fitness of run & average fitness of first generation (or other metric to capture random fitness)
+Finalize experimental design - fine as-is? More cheese? Add more cheese halfway through?
 
-Once this is working i'll need to parameter sweep things like p_mutate
+parameter sweep things like p_mutate
 
 Code to generate graphs of performance
 
