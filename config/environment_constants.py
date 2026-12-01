@@ -10,6 +10,9 @@ MAX_STEPS = 200
 # cheese pieces scattered at the start of each episode
 N_CHEESE = 30
 
+# size of grid, grid_size x grid_size
+GRID_SIZE = 20
+
 # energy gained per cheese (capped at the mouse's energy capacity)
 REWARD_ENERGY = 3.0
 

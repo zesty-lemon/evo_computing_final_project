@@ -32,7 +32,7 @@ class Cheese(Ball):
 class MouseCheeseEnv(MiniGridEnv):
     """Mouse + randomly placed cheese."""
 
-    def __init__(self, size=20, n_cheese=N_CHEESE, max_steps=MAX_STEPS, **kwargs):
+    def __init__(self, env_grid_size=20, n_cheese=N_CHEESE, max_steps=MAX_STEPS, **kwargs):
         self.n_cheese = n_cheese
         self.individuals_energy = 0.0
         self.body_size = 0.5
@@ -42,7 +42,7 @@ class MouseCheeseEnv(MiniGridEnv):
         # Environment Setup
         super().__init__(
             mission_space=MissionSpace(mission_func=lambda: "eat the cheese"),
-            grid_size=size,
+            grid_size=env_grid_size,
             max_steps=max_steps,
             see_through_walls=True,
             **kwargs,
@@ -69,6 +69,8 @@ class MouseCheeseEnv(MiniGridEnv):
         The mouse starts at full energy, and its capacity and costs for the
         whole episode are set from body_size. Always pass the individual's
         body size; the 0.5 default exists only for quick demos.
+
+        The cheese is also reset during this process automatically
         """
         self.body_size = body_size
         self.energy_capacity = energy_capacity(body_size)

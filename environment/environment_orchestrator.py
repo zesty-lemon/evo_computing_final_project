@@ -40,13 +40,13 @@ def compute_descriptors(individual: Individual, env: MouseCheeseEnv) -> tuple[fl
 
 
 def run_simulation_for_individual(individual: Individual,
-                                  env: MouseCheeseEnv,
-                                  seed: int = 0):
+                                  env: MouseCheeseEnv):
     """
-    Run one episode until the mouse starves or env.max_steps is reached,
-    then store the episode's fitness and descriptors on the individual.
+    Run one episode on a new random map until the mouse starves or
+    env.max_steps is reached, then store the episode's fitness and descriptors on the individual.
+    Resets the environment before running
     """
-    env.reset(seed=seed, body_size=individual.get_body_size())
+    env.reset(body_size=individual.get_body_size())
 
     # At each step feed environment info into individual and get next action
     while True:
@@ -69,13 +69,11 @@ def run_simulation_for_individual(individual: Individual,
     return env
 
 
-def run_simulation_on_population(population: List[Individual], env: MouseCheeseEnv,
-                                 seed: int = 0):
+def run_simulation_on_population(population: List[Individual], env: MouseCheeseEnv):
 
     for individual in tqdm(population, desc="Simulating population", unit="individuals"):
         run_simulation_for_individual(individual=individual,
-                                      env=env,
-                                      seed=seed)
+                                      env=env)
 
 
 
@@ -94,7 +92,7 @@ def run_demo_simulation_for_single_individual(individual: Individual,
     """
 
     # Setup a blank environment
-    env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
+    env = MouseCheeseEnv(env_grid_size=size, n_cheese=n_cheese, max_steps=max_steps,
                          render_mode="human")
     env.reset(body_size=individual.get_body_size())
 

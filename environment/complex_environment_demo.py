@@ -6,7 +6,7 @@ import numpy as np
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
 
-def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
+def run_demo(headless: bool = False, steps: int = 60,
              size: int = 20, n_cheese: int = 6, max_steps: int = 100,
              frame_dir: str = "junk_temp"):
     """
@@ -15,16 +15,15 @@ def run_demo(headless: bool = False, steps: int = 60, seed: int = 0,
 
     headless  : if True, don't open a window; save first/middle/last frames as PNGs
     steps     : how many random actions to take at most
-    seed      : seeds both the cheese placement and the random actions
     """
 
     # Make an Individual
     individual = Individual()
 
     # Setup a blank environment
-    env = MouseCheeseEnv(size=size, n_cheese=n_cheese, max_steps=max_steps,
+    env = MouseCheeseEnv(env_grid_size=size, n_cheese=n_cheese, max_steps=max_steps,
                          render_mode="rgb_array" if headless else "human")
-    obs, info = env.reset(seed=seed, body_size=individual.get_body_size())
+    obs, info = env.reset(body_size=individual.get_body_size())
 
     print(f"grid: {env.width}x{env.height}, agent view: {obs['image'].shape}")
 
