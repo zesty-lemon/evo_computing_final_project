@@ -343,7 +343,6 @@ if __name__ == "__main__":
 """
 Todo:
 
-
 Make method to return best fitness of run & average fitness of first generation (or other metric to capture random fitness)
 
 Once this is working i'll need to parameter sweep things like p_mutate
