@@ -293,6 +293,18 @@ def map_elites_algorithm(env: MouseCheeseEnv,
     return archive, metrics_history
 
 
+def get_best_individual_fitness_from_archive(archive: Archive) -> Tuple[float, Individual]:
+    """Return (fitness, individual) for the highest-fitness elite in the archive."""
+    top_individual = max(archive.values(), key=lambda p: p.fitness)
+    top_fitness = top_individual.fitness
+
+    # fix type check error on fitness maybe being none (but it should never be none)
+    if top_fitness is None:
+        raise ValueError("archive contains an unevaluated individual")
+
+    return top_fitness, top_individual
+
+
 def run_map_elites_algorithm():
     # ----- run settings ------
     n_init = 100
@@ -320,7 +332,9 @@ def run_map_elites_algorithm():
 
     pretty_print_archive(archive, n_size_bins=n_size_bins, n_speed_bins=n_speed_bins)
 
-    print("Done")
+    top_fitness, _ = get_best_individual_fitness_from_archive(archive)
+
+    print(f"Top Fitness: {top_fitness}")
 
 if __name__ == "__main__":
     run_map_elites_algorithm()
@@ -329,7 +343,6 @@ if __name__ == "__main__":
 """
 Todo:
 
-Implement mutation operator
 
 Make method to return best fitness of run & average fitness of first generation (or other metric to capture random fitness)
 

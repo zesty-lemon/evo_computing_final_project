@@ -87,6 +87,19 @@ class MouseCheeseEnv(MiniGridEnv):
     def step(self, action):
         # Only allow turn left / turn right / forward (actions 0, 1, 2).
         # super().step(action) runs the action command through MiniGrid environment
+
+        """
+        Actions:
+        0: Turn Left
+        1: Turn Right
+        2: Go Forward
+        3: Pick Up
+        4: Drop
+        5: Toggle
+        6: Done
+        3,4,5,6 are not used here
+        """
+
         position_before = tuple(self.agent_pos)
         obs, reward, terminated, truncated, info = super().step(action)
         moved = tuple(self.agent_pos) != position_before

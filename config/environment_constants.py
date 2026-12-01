@@ -5,7 +5,7 @@
 # =========================
 # Every episode runs until the mouse starves or MAX_STEPS is reached.
 # Long enough that a mouse which never eats starves partway through.
-MAX_STEPS = 200
+MAX_STEPS = 1000
 
 # cheese pieces scattered at the start of each episode
 N_CHEESE = 30
