@@ -4,6 +4,7 @@ MAP-Elites for the mouse foraging project.
 See documentation/map_elites_overview.md (sections 4, 5, 7 and 10) for the
 algorithm, the replacement rule, the batched loop, and the metrics.
 """
+import random
 from typing import Dict, List, Tuple
 
 from config.environment_constants import N_CHEESE, MAX_STEPS, GRID_SIZE
@@ -20,6 +21,13 @@ Archive = Dict[Cell, Individual]
 
 
 # ----- Main algorithm -----
+
+def mutate(individual: Individual,
+           sigma: float = 0.1,
+           p_mutate: float = 0.2,
+           size_sigma: float = 0.05) -> None:
+    # Do Nothing TODO: Add Mutation
+    pass
 
 def bin_value(value: float, n_bins: int) -> int:
     """
@@ -42,7 +50,7 @@ def get_cell_for_individual(mouse: Individual,
     return (size_bin, speed_bin)
 
 
-def is_new_individual_better(new_individual: Individual, existing_individual) -> bool:
+def is_new_individual_better(new_individual: Individual, existing_individual: Individual) -> bool:
     """
     Does new individual have a higher fitness than the old individual?
     :param new_individual:
@@ -73,7 +81,7 @@ def try_insert(archive: Archive,
     indiv_to_compare = archive.get(cell_to_insert)
 
     # if this individual is unseen or performs better, insert into the archive
-    if indiv_to_compare == None:
+    if indiv_to_compare is None:
         archive[cell_to_insert] = mouse
     elif is_new_individual_better(mouse, indiv_to_compare):
         archive[cell_to_insert] = mouse
@@ -157,6 +165,31 @@ def pretty_print_archive(archive: Archive,
     print()
 
 
+def compute_metrics(archive: Archive,
+                    n_size_bins: int,
+                    n_speed_bins: int,
+                    evals_used: int) -> dict:
+    """
+    One row of the metrics history pulled from the archive
+
+    evals_used    evaluations used so far (the x-axis for plots)
+    coverage      filled cells / total cells, in [0, 1]
+    max_fitness   best elite's fitness
+    mean_fitness  average fitness over filled cells
+    qd_score      sum of fitness over filled cells
+    """
+    fitnesses = [elite.fitness for elite in archive.values()]
+    total_cells = n_size_bins * n_speed_bins
+
+    return {
+        "evals_used": evals_used,
+        "coverage": len(archive) / total_cells,
+        "max_fitness": max(fitnesses),
+        "mean_fitness": sum(fitnesses) / len(fitnesses),
+        "qd_score": sum(fitnesses),
+    }
+
+
 def map_elites_algorithm(env: MouseCheeseEnv,
                          n_init: int = 100,
                          batch_size: int = 100,
@@ -179,31 +212,82 @@ def map_elites_algorithm(env: MouseCheeseEnv,
     compute_metrics row per batch.
     """
 
+    # create & evaluate first generation of individuals and assign them to the archive
     archive = initialize_and_create_archive(env= env,
                                             n_size_bins=n_size_bins,
                                             n_speed_bins=n_speed_bins,
                                             n_init=n_init)
-
     pretty_print_archive(archive, n_speed_bins=n_speed_bins, n_size_bins=n_size_bins)
 
     evals_used = n_init
 
-    """
-    while evals_used > eval_budget:
-        evals_used += batch_size
-    """
+    # first row: the archive right after initialization
+    metrics_history: List[dict] = [
+        compute_metrics(archive, n_size_bins, n_speed_bins, evals_used)
+    ]
 
-    # junk temp return for now
-    metrics_history: List[dict] = []
+    # while we still have compute budget remaining
+    while evals_used < eval_budget:
+        parents: List[Individual] = []
+        archive_list = list(archive.values())
+
+        # pull a batch of random parents to mutate
+        for _ in range(0,batch_size):
+            parents.append(random.choice(archive_list))
+
+        # have every parent create, mutate & evaluate a child
+        for parent in parents:
+            # create a new child from the parent
+            child = parent.deep_copy()
+            child.fitness = None
+            child.descriptors = None
+
+            # mutate the child
+            mutate(individual=child,
+                   sigma=sigma,
+                   p_mutate=p_mutate,
+                   size_sigma=size_sigma)
+
+            # evaluate & attempt insert on the child
+            evaluate(mouse=child,env=env)
+            try_insert(archive=archive, mouse=child, n_size_bins=n_size_bins,n_speed_bins=n_speed_bins)
+
+        evals_used += batch_size
+
+        # one row per batch
+        metrics_history.append(
+            compute_metrics(archive, n_size_bins, n_speed_bins, evals_used)
+        )
+
     return archive, metrics_history
 
 
 def run_map_elites_algorithm():
+    # ----- run settings ------
+    n_init = 100
+    batch_size = 100
+    eval_budget = 20_000
+    n_size_bins = 10
+    n_speed_bins = 10
+    sigma = 0.1
+    p_mutate = 0.2
+    size_sigma = 0.05
+
     env = MouseCheeseEnv(env_grid_size=GRID_SIZE,
                          n_cheese=N_CHEESE,
                          max_steps=MAX_STEPS)
 
-    archive, results = map_elites_algorithm(env=env)
+    archive, results = map_elites_algorithm(env=env,
+                                            n_init=n_init,
+                                            batch_size=batch_size,
+                                            eval_budget=eval_budget,
+                                            n_size_bins=n_size_bins,
+                                            n_speed_bins=n_speed_bins,
+                                            sigma=sigma,
+                                            p_mutate=p_mutate,
+                                            size_sigma=size_sigma)
+
+    pretty_print_archive(archive, n_size_bins=n_size_bins, n_speed_bins=n_speed_bins)
 
     print("Done")
 

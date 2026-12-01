@@ -16,7 +16,13 @@ from config.environment_constants import (
 from config.individual_constants import N_VISION, LEFT_CHEESE, LEFT_WALL, CENTER_WALL, CENTER_CHEESE, RIGHT_CHEESE, \
     RIGHT_WALL
 
+"""
+This class is a wrapper that sits around the MiniGrid environment
 
+Much of the MiniGrid functionality is not used in this project, this wrapper
+provides a simplistic interface with which to interact with the simulation
+
+"""
 class Cheese(Ball):
     """A yellow ball the mouse is allowed to walk onto"""
 

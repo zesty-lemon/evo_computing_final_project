@@ -71,6 +71,6 @@ def run_demo(headless: bool = False, steps: int = 60,
 
 if __name__ == "__main__":
     """
-    Creates a random Individual, and an Envrionment, places it in the environment and runs a simulation
+    Creates a random Individual, and an Environment, places it in the environment and runs a simulation
     """
     run_demo()
