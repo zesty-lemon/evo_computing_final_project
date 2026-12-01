@@ -8,9 +8,11 @@ import math
 import random
 from typing import Dict, List, Tuple
 
+import numpy as np
 from tqdm import tqdm
 
 from config.environment_constants import N_CHEESE, MAX_STEPS, GRID_SIZE
+from config.individual_constants import SIZE_START
 from environment.environment_orchestrator import run_simulation_for_individual
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
@@ -29,8 +31,32 @@ def mutate(individual: Individual,
            sigma: float = 0.1,
            p_mutate: float = 0.2,
            size_sigma: float = 0.05) -> None:
-    # Do Nothing TODO: Add Mutation
-    pass
+    """
+
+    :param individual:
+    :param sigma: How far each changed weight moves
+    :param p_mutate: Percentage of genes to mutate
+    :param size_sigma: Seperate sigma for body size - how far it moves when it mutates
+    :return:
+    """
+    rng = np.random.default_rng()
+
+    genome = individual.genome
+    # go through all the genes & mutate them
+    for i in range(0,len(genome)):
+        # probability of gene being mutated is p_mutate
+        if random.random() < p_mutate:
+            if i == SIZE_START:
+                noise_val = rng.normal(loc=0.0, scale=size_sigma, size=None)
+                genome[i] = genome[i] + noise_val
+            else:
+                # get Gaussian noise & add it to the gene
+                noise_val = rng.normal(loc=0.0, scale=sigma, size=None)
+                genome[i] = genome[i] + noise_val
+
+    # clip the size genome
+    genome[SIZE_START] = max(0, min(genome[SIZE_START], 1))
+
 
 def bin_value(value: float, n_bins: int) -> int:
     """
