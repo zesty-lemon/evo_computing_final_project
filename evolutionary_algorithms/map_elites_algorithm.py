@@ -340,7 +340,8 @@ def run_map_elites_algorithm(n_init: int = 100,
                              num_cheese: int = N_CHEESE,
                              grid_size: int = GRID_SIZE,
                              max_steps: int = MAX_STEPS,
-                             show_demos: bool = True) -> None:
+                             show_demos: bool = True,
+                             persist_results: bool = True) -> Tuple[Archive, List[dict]]:
     """
     Run MAP-Elites end to end with the given run settings: build the env,
     evolve, print the archive, demo a random and the best mouse, and save
@@ -375,22 +376,26 @@ def run_map_elites_algorithm(n_init: int = 100,
     print(f"Top Fitness: {top_fitness}, Body Size: {best_individual.get_body_size():.2f}")
 
     # ----- save results for plotting later -----
-    settings = {
-        "n_init": n_init,
-        "batch_size": batch_size,
-        "eval_budget": eval_budget,
-        "n_size_bins": n_size_bins,
-        "n_speed_bins": n_speed_bins,
-        "sigma": sigma,
-        "p_mutate": p_mutate,
-        "size_sigma": size_sigma,
-        "grid_size": grid_size,
-        "n_cheese": num_cheese,
-        "reward_energy": environment_setup.REWARD_ENERGY,
-        "max_steps": max_steps
-    }
-    path = save_results(archive, results, settings)
-    print(f"Results saved to {path}")
+    if persist_results:
+        settings = {
+            "n_init": n_init,
+            "batch_size": batch_size,
+            "eval_budget": eval_budget,
+            "n_size_bins": n_size_bins,
+            "n_speed_bins": n_speed_bins,
+            "sigma": sigma,
+            "p_mutate": p_mutate,
+            "size_sigma": size_sigma,
+            "grid_size": grid_size,
+            "n_cheese": num_cheese,
+            "reward_energy": environment_setup.REWARD_ENERGY,
+            "max_steps": max_steps
+        }
+        path = save_results(archive, results, settings)
+        print(f"Results saved to {path}")
+
+    return archive, results
+
 
 if __name__ == "__main__":
     run_map_elites_algorithm(show_demos=True)

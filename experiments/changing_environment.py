@@ -8,8 +8,6 @@ Scenario B: Fewer Bigger Cheeses. N_CHEESE = 6, REWARD_ENERGY = 15, total energy
 Values are injected by changing environmental constants.  This is used to avoid a large refactor to pass
 values down to multiple classes.
 """
-import os
-
 from evolutionary_algorithms.map_elites_algorithm import run_map_elites_algorithm
 from utility.plotting_util import make_plots
 import environment.environment_setup as environment_setup
