@@ -44,6 +44,7 @@ class MouseCheeseEnv(MiniGridEnv):
         self.body_size = 0.5
         self.energy_capacity = energy_capacity(self.body_size)
         self.cells_moved = 0    # steps this episode where the mouse changed cells
+        self.cheese_eaten = 0
 
         # Environment Setup
         super().__init__(
@@ -82,6 +83,8 @@ class MouseCheeseEnv(MiniGridEnv):
         self.energy_capacity = energy_capacity(body_size)
         self.individuals_energy = self.energy_capacity
         self.cells_moved = 0
+        self.cheese_eaten = 0
+
         return super().reset(**kwargs)
 
     def step(self, action):
@@ -121,6 +124,7 @@ class MouseCheeseEnv(MiniGridEnv):
             # energy can't go above the mouse's capacity; any excess is wasted
             self.individuals_energy = min(self.individuals_energy + REWARD_ENERGY,
                                           self.energy_capacity)
+            self.cheese_eaten = self.cheese_eaten+1
 
             # built-in reward flag only used for logging
             reward = 1.0

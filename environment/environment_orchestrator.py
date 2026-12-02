@@ -1,5 +1,6 @@
 from typing import List
 
+import pygame
 from tqdm import tqdm
 
 from config.environment_constants import MAX_STEPS, N_CHEESE, GRID_SIZE
