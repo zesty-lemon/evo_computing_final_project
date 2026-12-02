@@ -6,6 +6,23 @@ import numpy as np
 
 # fixes path issue to let it run from anywhere
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
+PLOTS_DIR = RESULTS_DIR / "plots"
+
+
+def save_plot(plot_name: str, title_prefix: str) -> Path:
+    """
+    Save the current figure to results/plots/<title_prefix>_<plot_name>.png
+    """
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # "Scenario A: Smaller Cheeses" -> "Scenario_A_Smaller_Cheeses"
+    safe_prefix = "_".join("".join(c if c.isalnum() else " " for c in title_prefix).split())
+    file_name = f"{safe_prefix}_{plot_name}.png" if safe_prefix else f"{plot_name}.png"
+
+    path = PLOTS_DIR / file_name
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    return path
 
 
 def load_results(file_name: str | Path) -> dict:
@@ -49,7 +66,7 @@ def plot_heat_map(archive: dict, n_size_bins: int, n_speed_bins: int, title_pref
     plt.xlabel("Body size bin")
     plt.ylabel("Speed bin")
     plt.title(f"{title_prefix} MAP-Elites archive")
-    plt.show()
+    save_plot("heat_map", title_prefix)
 
 
 def plot_best_fitness_per_size(archive: dict, n_size_bins: int, title_prefix: str) -> None:
@@ -68,7 +85,7 @@ def plot_best_fitness_per_size(archive: dict, n_size_bins: int, title_prefix: st
     plt.xlabel("Body size bin")
     plt.ylabel("Best fitness")
     plt.title(f"{title_prefix} Best fitness per body size")
-    plt.show()
+    save_plot("best_fitness_per_size", title_prefix)
 
 
 def plot_fitness_vs_speed(archive: dict, title_prefix: str) -> None:
@@ -83,7 +100,7 @@ def plot_fitness_vs_speed(archive: dict, title_prefix: str) -> None:
     plt.xlabel("Speed (cells moved / steps survived)")
     plt.ylabel("Fitness")
     plt.title(f"{title_prefix} Elite fitness vs speed")
-    plt.show()
+    save_plot("fitness_vs_speed", title_prefix)
 
 
 def plot_metrics_history(metrics_history: list, title_prefix: str) -> None:
@@ -105,7 +122,7 @@ def plot_metrics_history(metrics_history: list, title_prefix: str) -> None:
 
     fig.suptitle(f"{title_prefix} MAP-Elites progress")
     fig.tight_layout()
-    plt.show()
+    save_plot("metrics_history", title_prefix)
 
 
 
