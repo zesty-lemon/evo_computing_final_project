@@ -338,9 +338,9 @@ def run_map_elites_algorithm():
     sigma = 0.1
     p_mutate = 0.2
     size_sigma = 0.05
-
+    num_cheese = 20 #N_CHEESE
     env = MouseCheeseEnv(env_grid_size=GRID_SIZE,
-                         n_cheese=N_CHEESE,
+                         n_cheese=num_cheese,
                          max_steps=MAX_STEPS)
 
     archive, results = map_elites_algorithm(env=env,
@@ -361,10 +361,10 @@ def run_map_elites_algorithm():
     run_demo_simulation_for_single_individual(window_caption="Typical Random Individual")
 
     # then show best performing individual
-    run_demo_simulation_for_single_individual(individual=best_individual,
+    run_demo_simulation_for_single_individual(individual=best_individual.deep_copy(), # REALLY IMPORTANT otherwise fitness of best individual is changed by running it
                                               window_caption="Highest Fitness Individual")
 
-    print(f"Top Fitness: {top_fitness}")
+    print(f"Top Fitness: {top_fitness}, Body Size: {best_individual.get_body_size():.2f}")
 
     # ----- save results for plotting later -----
     settings = {

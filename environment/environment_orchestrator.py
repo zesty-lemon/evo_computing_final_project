@@ -124,9 +124,4 @@ def run_demo_simulation_for_single_individual(individual: Individual = None,
     individual.fitness = compute_fitness(env)
     individual.descriptors = compute_descriptors(individual, env)
 
-    print(f"body size: {individual.get_body_size():.2f}, "
-          f"speed: {individual.descriptors[1]:.2f}, "
-          f"steps survived: {env.step_count}, "
-          f"final energy: {env.individuals_energy:.1f} / {env.energy_capacity:.1f}, "
-          f"fitness: {individual.fitness:.2f}")
     env.close()
