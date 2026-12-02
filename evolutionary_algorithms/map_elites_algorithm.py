@@ -16,7 +16,8 @@ from tqdm import tqdm
 
 from config.environment_constants import N_CHEESE, MAX_STEPS, GRID_SIZE
 from config.individual_constants import SIZE_START
-from environment.environment_orchestrator import run_simulation_for_individual
+from environment.environment_orchestrator import run_simulation_for_individual, \
+    run_demo_simulation_for_single_individual
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
 
@@ -312,7 +313,7 @@ def save_results(archive: Archive,
                  metrics_history: List[dict],
                  settings: dict) -> Path:
 
-    # results/ next to evolution/, regardless of where the script is run from
+    # results/ next to evolutionary_algorithms/, regardless of where the script is run from
     results_dir = Path(__file__).resolve().parent.parent / "results"
     results_dir.mkdir(exist_ok=True)
 
@@ -354,7 +355,14 @@ def run_map_elites_algorithm():
 
     pretty_print_archive(archive, n_size_bins=n_size_bins, n_speed_bins=n_speed_bins)
 
-    top_fitness, _ = get_best_individual_fitness_from_archive(archive)
+    top_fitness, best_individual = get_best_individual_fitness_from_archive(archive)
+
+    # initially show typical random individual
+    run_demo_simulation_for_single_individual(window_caption="Typical Random Individual")
+
+    # then show best performing individual
+    run_demo_simulation_for_single_individual(individual=best_individual,
+                                              window_caption="Highest Fitness Individual")
 
     print(f"Top Fitness: {top_fitness}")
 
@@ -382,11 +390,11 @@ if __name__ == "__main__":
 """
 Todo:
 
-Finalize experimental design - fine as-is? More cheese? Add more cheese halfway through?
-
 parameter sweep things like p_mutate
 
-Code to generate graphs of performance
+Save graphs etc. 
+
+Then change setup and see if mice adapt to new environment
 
 Last Step
 show first individual & improved individual

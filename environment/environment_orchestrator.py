@@ -2,7 +2,7 @@ from typing import List
 
 from tqdm import tqdm
 
-from config.environment_constants import MAX_STEPS, N_CHEESE
+from config.environment_constants import MAX_STEPS, N_CHEESE, GRID_SIZE
 from environment.environment_setup import MouseCheeseEnv
 from representations.individual import Individual
 
@@ -77,19 +77,23 @@ def run_simulation_on_population(population: List[Individual], env: MouseCheeseE
 
 
 
-def run_demo_simulation_for_single_individual(individual: Individual,
-                                              size: int = 20,
+def run_demo_simulation_for_single_individual(individual: Individual = None,
+                                              size: int = GRID_SIZE,
                                               n_cheese: int = N_CHEESE,
-                                              max_steps: int = MAX_STEPS):
+                                              max_steps: int = MAX_STEPS,
+                                              window_caption: str = None):
     """
     Run an end to end demo of an individual inside a new environment with random cheese placement
 
+    If no individual specified, create a new random one and simulate its behavior
     :param individual:
     :param size:
     :param n_cheese:
     :param max_steps:
     :return:
     """
+    if individual is None:
+        individual = Individual()
 
     # Setup a blank environment
     env = MouseCheeseEnv(env_grid_size=size, n_cheese=n_cheese, max_steps=max_steps,
@@ -108,6 +112,10 @@ def run_demo_simulation_for_single_individual(individual: Individual,
         obs, reward, terminated, truncated, info = env.step(action)
 
         env.render()
+
+        # optionally caption the window
+        if window_caption is not None:
+            pygame.display.set_caption(window_caption)
 
         if terminated or truncated:
             break
