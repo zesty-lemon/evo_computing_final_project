@@ -19,6 +19,7 @@ from config.individual_constants import SIZE_START
 from environment.environment_orchestrator import run_simulation_for_individual, \
     run_demo_simulation_for_single_individual
 from environment.environment_setup import MouseCheeseEnv
+import environment.environment_setup as environment_setup
 from representations.individual import Individual
 
 # Typing Hints for Archive & Cell
@@ -328,20 +329,26 @@ def save_results(archive: Archive,
     return path
 
 
-def run_map_elites_algorithm():
-    # ----- run settings ------
-    n_init = 100
-    batch_size = 100
-    eval_budget = 20_000
-    n_size_bins = 10
-    n_speed_bins = 10
-    sigma = 0.1
-    p_mutate = 0.2
-    size_sigma = 0.05
-    num_cheese = 20 #N_CHEESE
-    env = MouseCheeseEnv(env_grid_size=GRID_SIZE,
+def run_map_elites_algorithm(n_init: int = 100,
+                             batch_size: int = 100,
+                             eval_budget: int = 20_000,
+                             n_size_bins: int = 10,
+                             n_speed_bins: int = 10,
+                             sigma: float = 0.1,
+                             p_mutate: float = 0.2,
+                             size_sigma: float = 0.05,
+                             num_cheese: int = N_CHEESE,
+                             grid_size: int = GRID_SIZE,
+                             max_steps: int = MAX_STEPS,
+                             show_demos: bool = True) -> None:
+    """
+    Run MAP-Elites end to end with the given run settings: build the env,
+    evolve, print the archive, demo a random and the best mouse, and save
+    the results to results/.
+    """
+    env = MouseCheeseEnv(env_grid_size=grid_size,
                          n_cheese=num_cheese,
-                         max_steps=MAX_STEPS)
+                         max_steps=max_steps)
 
     archive, results = map_elites_algorithm(env=env,
                                             n_init=n_init,
@@ -357,12 +364,13 @@ def run_map_elites_algorithm():
 
     top_fitness, best_individual = get_best_individual_fitness_from_archive(archive)
 
-    # initially show typical random individual
-    run_demo_simulation_for_single_individual(window_caption="Typical Random Individual")
+    if show_demos:
+        # initially show typical random individual
+        run_demo_simulation_for_single_individual(window_caption="Typical Random Individual")
 
-    # then show best performing individual
-    run_demo_simulation_for_single_individual(individual=best_individual.deep_copy(), # REALLY IMPORTANT otherwise fitness of best individual is changed by running it
-                                              window_caption="Highest Fitness Individual")
+        # then show best performing individual
+        run_demo_simulation_for_single_individual(individual=best_individual.deep_copy(), # REALLY IMPORTANT otherwise fitness of best individual is changed by running it
+                                                  window_caption="Highest Fitness Individual")
 
     print(f"Top Fitness: {top_fitness}, Body Size: {best_individual.get_body_size():.2f}")
 
@@ -376,15 +384,16 @@ def run_map_elites_algorithm():
         "sigma": sigma,
         "p_mutate": p_mutate,
         "size_sigma": size_sigma,
-        "grid_size": GRID_SIZE,
-        "n_cheese": N_CHEESE,
-        "max_steps": MAX_STEPS,
+        "grid_size": grid_size,
+        "n_cheese": num_cheese,
+        "reward_energy": environment_setup.REWARD_ENERGY,
+        "max_steps": max_steps
     }
     path = save_results(archive, results, settings)
     print(f"Results saved to {path}")
 
 if __name__ == "__main__":
-    run_map_elites_algorithm()
+    run_map_elites_algorithm(show_demos=True)
 
 
 """

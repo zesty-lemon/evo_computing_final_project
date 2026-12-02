@@ -1,6 +1,7 @@
 """
-Perform a grid search on Map Elites to determine the ideal values for "sigma", "p_mutate", & "size_sigma"
+Perform a grid search on Map Elites to determine the ideal values for "sigma", "p_mutate", & "size_sigma".
 """
+
 from sklearn.model_selection import ParameterGrid
 
 def perform_grid_search_on_map_elites() -> None:

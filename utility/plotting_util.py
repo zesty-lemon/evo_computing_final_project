@@ -114,7 +114,7 @@ def plot_metrics_history(metrics_history: list, title_prefix: str) -> None:
 This entire plotting script was AI assisted. 
 
 I came up with the idea for the plots and dictated them to Claude,
-and tweaked the code it generated.  Design was mine, implementation was 70/30 ai/me. 
+and tweaked the code it generated.  Design was mine, implementation was 60/40 ai/me. 
 """
 
 def make_plots(prefix: str = "map_elites", title_prefix: str = "") -> None:
