@@ -1,6 +1,10 @@
 """
 Experiment with 2 scenarios.
 
+This experiment is designed to show that the map_elites evolutionary algorithm
+is indeed evolving mice that adapt to their environment by changing the size and quantity of cheese
+to show that the mice evolve differently.
+
 Scenario A: More Smaller Cheeses. N_CHEESE = 30, REWARD_ENERGY = 3.0, total energy from food is 90.
 
 Scenario B: Fewer Bigger Cheeses. N_CHEESE = 6, REWARD_ENERGY = 15, total energy from food is 90.

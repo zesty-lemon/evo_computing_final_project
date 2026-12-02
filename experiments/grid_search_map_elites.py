@@ -1,7 +1,9 @@
 """
+Grid Search Experiment
+
 Perform a grid search on Map Elites to determine the ideal values for "sigma", "p_mutate", & "size_sigma".
 
-1 method pretty_print_grid_search_results() was AI generated, the rest was by hand
+1 method - pretty_print_grid_search_results() was AI generated, the rest was by hand
 
 """
 
@@ -9,6 +11,7 @@ import pickle
 from pathlib import Path
 
 from sklearn.model_selection import ParameterGrid
+from tqdm import tqdm
 
 from evolutionary_algorithms.map_elites_algorithm import run_map_elites_algorithm
 
@@ -82,12 +85,13 @@ def perform_grid_search_on_map_elites() -> None:
 
     grid = ParameterGrid(space)
 
-    for params in grid:
+    for params in tqdm(grid, desc="Performing Grid Search", unit=" combinations"):
         archive, results = run_map_elites_algorithm(sigma=params['sigma'],
                                                     p_mutate=params['p_mutate'],
                                                     size_sigma=params['size_sigma'],
                                                     show_demos=False,
-                                                    persist_results=False)
+                                                    persist_results=False,
+                                                    debug_mode=False)
 
         qd_score = sum([elite.fitness for elite in archive.values()])
 

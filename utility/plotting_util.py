@@ -1,3 +1,7 @@
+"""
+Plot Results from experiments
+"""
+
 import pickle
 from pathlib import Path
 

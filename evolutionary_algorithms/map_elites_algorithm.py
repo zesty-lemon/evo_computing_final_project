@@ -1,8 +1,7 @@
 """
-MAP-Elites for the mouse foraging project.
+MAP-Elites evolutionary algorithm
 
-See documentation/map_elites_overview.md (sections 4, 5, 7 and 10) for the
-algorithm, the replacement rule, the batched loop, and the metrics.
+Can be run from within this file or as part of a larger experiment
 """
 import math
 import pickle
@@ -232,7 +231,8 @@ def map_elites_algorithm(env: MouseCheeseEnv,
                          n_speed_bins: int = 10,
                          sigma: float = 0.1,
                          p_mutate: float = 0.2,
-                         size_sigma: float = 0.05) -> Tuple[Archive, List[dict]]:
+                         size_sigma: float = 0.05,
+                         debug_mode: bool = True) -> Tuple[Archive, List[dict]]:
 
     """
     Batched MAP-Elites.
@@ -251,7 +251,8 @@ def map_elites_algorithm(env: MouseCheeseEnv,
                                             n_size_bins=n_size_bins,
                                             n_speed_bins=n_speed_bins,
                                             n_init=n_init)
-    pretty_print_archive(archive, n_speed_bins=n_speed_bins, n_size_bins=n_size_bins)
+    if debug_mode:
+        pretty_print_archive(archive, n_speed_bins=n_speed_bins, n_size_bins=n_size_bins)
 
     evals_used = n_init
 
@@ -263,7 +264,7 @@ def map_elites_algorithm(env: MouseCheeseEnv,
     num_batches = math.ceil((eval_budget - evals_used) / batch_size)
 
     # while we still have compute budget remaining
-    for _ in tqdm(range(num_batches), desc="Evaluating", unit = "batches"):
+    for _ in tqdm(range(num_batches), desc="Evaluating", unit = "batches", disable=not debug_mode):
         parents: List[Individual] = []
         archive_list = list(archive.values())
 
@@ -341,7 +342,8 @@ def run_map_elites_algorithm(n_init: int = 100,
                              grid_size: int = GRID_SIZE,
                              max_steps: int = MAX_STEPS,
                              show_demos: bool = True,
-                             persist_results: bool = True) -> Tuple[Archive, List[dict]]:
+                             persist_results: bool = True,
+                             debug_mode: bool = True) -> Tuple[Archive, List[dict]]:
     """
     Run MAP-Elites end to end with the given run settings: build the env,
     evolve, print the archive, demo a random and the best mouse, and save
@@ -359,9 +361,11 @@ def run_map_elites_algorithm(n_init: int = 100,
                                             n_speed_bins=n_speed_bins,
                                             sigma=sigma,
                                             p_mutate=p_mutate,
-                                            size_sigma=size_sigma)
+                                            size_sigma=size_sigma,
+                                            debug_mode=debug_mode)
 
-    pretty_print_archive(archive, n_size_bins=n_size_bins, n_speed_bins=n_speed_bins)
+    if debug_mode:
+        pretty_print_archive(archive, n_size_bins=n_size_bins, n_speed_bins=n_speed_bins)
 
     top_fitness, best_individual = get_best_individual_fitness_from_archive(archive)
 
@@ -372,8 +376,8 @@ def run_map_elites_algorithm(n_init: int = 100,
         # then show best performing individual
         run_demo_simulation_for_single_individual(individual=best_individual.deep_copy(), # REALLY IMPORTANT otherwise fitness of best individual is changed by running it
                                                   window_caption="Highest Fitness Individual")
-
-    print(f"Top Fitness: {top_fitness}, Body Size: {best_individual.get_body_size():.2f}")
+    if debug_mode:
+        print(f"Top Fitness: {top_fitness}, Body Size: {best_individual.get_body_size():.2f}")
 
     # ----- save results for plotting later -----
     if persist_results:
@@ -392,7 +396,8 @@ def run_map_elites_algorithm(n_init: int = 100,
             "max_steps": max_steps
         }
         path = save_results(archive, results, settings)
-        print(f"Results saved to {path}")
+        if debug_mode:
+            print(f"Results saved to {path}")
 
     return archive, results
 
