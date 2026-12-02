@@ -15,16 +15,18 @@ import environment.environment_setup as environment_setup
 
 def run_cheese_experiment() -> None:
     # Scenario A:
-    print("Running Scenario A: Frequent Small Cheeses")
+    print("START Scenario A: Frequent Small Cheeses")
     environment_setup.REWARD_ENERGY = 3.0
-    run_map_elites_algorithm(num_cheese=30, show_demos=False, batch_size=1, eval_budget=100)
+    run_map_elites_algorithm(num_cheese=30, show_demos=False)
     make_plots(title_prefix="Scenario A: Smaller Cheeses")
+    print("COMPLETE Scenario A: Frequent Small Cheeses")
 
     # Scenario B:
-    print("Running Scenario B: Sparse Large Cheeses")
+    print("START Scenario B: Sparse Large Cheeses")
     environment_setup.REWARD_ENERGY = 15.0
-    run_map_elites_algorithm(num_cheese=6, show_demos=False,batch_size=1, eval_budget=100)
+    run_map_elites_algorithm(num_cheese=6, show_demos=False)
     make_plots(title_prefix="Scenario B: Larger Cheeses")
+    print("COMPLETE Scenario B: Sparse Large Cheeses")
 
 if __name__ == "__main__":
     run_cheese_experiment()
