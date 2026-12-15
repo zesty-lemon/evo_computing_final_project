@@ -1,0 +1,6 @@
+numpy>=2.0
+minigrid>=3.0
+pygame>=2.5
+tqdm>=4.66
+scikit-learn>=1.5
+matplotlib>=3.9
