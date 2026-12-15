@@ -403,21 +403,4 @@ def run_map_elites_algorithm(n_init: int = 100,
 
 
 if __name__ == "__main__":
-    run_map_elites_algorithm(show_demos=True)
-
-
-"""
-Todo:
-
-parameter sweep things like p_mutate
-
-Save graphs etc. 
-
-Then change setup and see if mice adapt to new environment
-
-Last Step
-show first individual & improved individual
-
-Use an actual mouse sprite instead of an arrow
-
-"""
+    run_map_elites_algorithm(eval_budget=80000, show_demos=True)

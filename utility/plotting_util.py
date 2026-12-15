@@ -11,6 +11,7 @@ import numpy as np
 # fixes path issue to let it run from anywhere
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 PLOTS_DIR = RESULTS_DIR / "plots"
+GRID_SEARCH_FILE = RESULTS_DIR / "grid_search_results" / "grid_search_results.pkl"
 
 
 def save_plot(plot_name: str, title_prefix: str) -> Path:
@@ -127,6 +128,48 @@ def plot_metrics_history(metrics_history: list, title_prefix: str) -> None:
     fig.suptitle(f"{title_prefix} MAP-Elites progress")
     fig.tight_layout()
     save_plot("metrics_history", title_prefix)
+
+
+def plot_grid_search_table(top_n: int = 10, title_prefix: str = "") -> Path:
+    """
+    -----> AI GENERATED METHOD <------
+
+    Summary table of the hyperparameter grid search, saved as a PNG.
+
+    Loads results/grid_search_results/grid_search_results.pkl, a dict of
+    (sigma, p_mutate, size_sigma) -> final QD-score, ranks the settings
+    best to worst, and draws the top_n as a table. The best (chosen)
+    setting is highlighted.
+    """
+    with open(GRID_SEARCH_FILE, "rb") as f:
+        grid_search_results = pickle.load(f)
+
+    ranked = sorted(grid_search_results.items(), key=lambda item: item[1], reverse=True)
+    best_score = ranked[0][1]
+
+    column_labels = ["Rank", "σ", "p_mutate", "σ_size", "QD-score", "% of best"]
+    rows = []
+    for rank, ((sigma, p_mutate, size_sigma), qd_score) in enumerate(ranked[:top_n], start=1):
+        rows.append([str(rank), str(sigma), str(p_mutate), str(size_sigma),
+                     f"{qd_score:,.0f}", f"{100 * qd_score / best_score:.1f}%"])
+
+    # height grows with the number of rows so the table never gets squashed
+    fig, ax = plt.subplots(figsize=(7, 0.4 * (len(rows) + 2)))
+    ax.axis("off")
+
+    table = ax.table(cellText=rows, colLabels=column_labels, loc="center", cellLoc="center")
+    table.auto_set_font_size(False)
+    table.set_fontsize(10)
+    table.scale(1, 1.4)
+
+    # bold gray header row, chosen (rank 1) setting highlighted
+    for col in range(len(column_labels)):
+        table[0, col].set_text_props(weight="bold")
+        table[0, col].set_facecolor("lightgray")
+        table[1, col].set_facecolor("lightsteelblue")
+
+    ax.set_title(f"{title_prefix} Grid search: top {len(rows)} of {len(ranked)} settings by QD-score".strip())
+    return save_plot("grid_search_table", title_prefix)
 
 
 
